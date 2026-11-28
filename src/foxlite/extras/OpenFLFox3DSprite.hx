@@ -6,6 +6,7 @@ import flixel.FlxSprite;
 import openfl.display.DisplayObject;
 import openfl.display.Shader;
 import openfl.filters.ShaderFilter;
+import flixel.FlxCamera;
 
 /**
 	This class copies its transform to **foxlite's flixel_sprite** shader
@@ -42,11 +43,23 @@ class OpenFLFox3DSprite extends FoxObject {
 		@param target the target sprite to be used
 		@param shader the flixel shader to recieve the transformations
 	**/
-	public function new(target:DisplayObject, shader:Shader) {
+	public function new(target:Any, shader:Shader) {
 		super();
-		sprite = target;
-		sprite.filters ??= [];
-		sprite.filters.push(new ShaderFilter(shader));
+		if (target is FlxCamera)
+		{
+			final camera = cast(target, FlxCamera);
+			sprite = camera.flashSprite;
+			camera.filters ??= [];
+			camera.filters.push(new ShaderFilter(shader));
+			shader.data.flixel_Screen.value = [camera.x, camera.y, 1 / camera.width, -1 / camera.height];
+		}
+		else if (target is DisplayObject)
+		{
+			sprite = cast target;
+			sprite.filters ??= [];
+			sprite.filters.push(new ShaderFilter(shader));
+			//shader.data.flixel_Screen.value = [sprite.x, sprite.y, 1 / sprite.width, -1 / sprite.height];
+		}
 		this.shader = shader;
 	}
 
@@ -57,14 +70,12 @@ class OpenFLFox3DSprite extends FoxObject {
 		
 		var data:openfl.display.ShaderData = shader.data;
 		if(data.foxlite_MVP_row0 != null) {
-			var a = MVP.rawData.__array;
+			var a = MVP.rawData;
 			data.foxlite_MVP_row0.value = [a[0],a[1],a[2],a[3]];
 			data.foxlite_MVP_row1.value = [a[4],a[5],a[6],a[7]];
 			data.foxlite_MVP_row2.value = [a[8],a[9],a[10],a[11]];
 			data.foxlite_MVP_row3.value = [a[12],a[13],a[14],a[15]];
 		}
-
-		if(data.flixel_Screen != null) data.flixel_Screen.value = [sprite.x, sprite.y, 1 / sprite.width, -1 / sprite.height];
 	}
 
 	public override function destroy() {
