@@ -10,8 +10,7 @@ import openfl.geom.Vector3D;
 @:dox(hide) typedef PropagationQueue = {
 	targetTime:Float,
 	currentTime:Float,
-	queuedStartTime:Float,
-	?queuedEndTime:Float
+	queuedStartTime:Float
 }
 
 /**
@@ -159,7 +158,7 @@ class FoxDirectionalSound extends FoxObject {
 		use its `play()` function directly and after the timer has been finished, if you need to stop the sound or the queue,
 		call `stop()`
 	**/
-	public function play(startTime:Float=0, ?endTime:Float) {
+	public function play(startTime:Float=0) {
 		var camera = scene.foxCameras[cameraIndex];
 		var pos:Vector3D = camera?.position;
 		if(pos == null) pos = globalPosition;
@@ -167,12 +166,11 @@ class FoxDirectionalSound extends FoxObject {
 		playDistance = propagationSpeed == 0 ? 0 : Vector3D.distance(globalPosition, pos);
 
 		if(playDistance == 0) {
-			sound?.play(true, startTime, endTime);
+			sound?.play(true, startTime);
 			return;
 		}
 
 		queued.queuedStartTime = startTime;
-		queued.queuedEndTime = endTime;
 
 		queued.targetTime = getDelayFromDistance(playDistance);
 		queued.currentTime = 0;
@@ -185,7 +183,7 @@ class FoxDirectionalSound extends FoxObject {
 	}
 
 	function _play() {
-		sound?.play(true, queued.queuedStartTime, queued.queuedEndTime);
+		sound?.play(true, queued.queuedStartTime);
 		playDistance = 0;
 	}
 
