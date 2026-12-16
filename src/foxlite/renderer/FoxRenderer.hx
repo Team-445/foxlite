@@ -49,6 +49,8 @@ import lime.utils.DataPointer;
 import sys.thread.Mutex;
 #end
 
+using StringTools;
+
 typedef FoxGLExtensions = {
 	?anisotropic:Dynamic,
 	?drawBuffersEXT:Dynamic, // WebGL 1
@@ -1280,7 +1282,21 @@ class FoxRenderer {
 				var ext = haxe.io.Path.extension(fileName) == "" ? shaderTypeExtStr : "";
 				log = e.replace(log, '$1: $fileName$ext:$line:');
 			}
-			var msg = 'Error compiling $shaderTypeStr shader: \n$log' #if foxlite_verbose + '\n=============SOURCE===========\n$source============END SOURCE===========' #end;
+			final sourceLines = source.split("\n");
+			final logLines = log.split("\n");
+			for (i in 0...logLines.length)
+			{
+				if (logLines[i].contains(" : error") || logLines[i].contains(" : warning"))
+				{
+					final pl = logLines[i].indexOf("(");
+					final pr = logLines[i].indexOf(")");
+					final errorLine:Int = Std.parseInt(logLines[i].substr(pl + 1, pr - 1));
+					logLines[i] += '\nFor line: (${sourceLines[errorLine - 1]})';
+				}
+			}
+			log = logLines.join("\n");
+			
+			var msg = 'Error compiling $shaderTypeStr shader: \n$log';
 			FoxLog.log('FoxRenderer', msg);
 			return false;
 		}

@@ -3,9 +3,11 @@ package foxlite.flixel;
 import StringTools;
 import flixel.group.FlxSpriteGroup;
 #if dde
-import deepend.game.text.DeependBitmapText;
+import deepend.game.text.DeependBitmapText as TextSprite;
+#elseif cne_sgbh
+import dave.DaveBitmapText as TextSprite;
 #else
-import flixel.text.FlxText;
+import flixel.text.FlxText as TextSprite;
 #end
 import foxlite.renderer.FoxRenderer;
 import haxe.Timer;
@@ -23,14 +25,14 @@ class FoxRenderMetrics extends FlxSpriteGroup {
 	var cpuLastTime:Float = 0;
 	var gpuLastTime:Float = 0;
 	
-	#if dde
-	var text:DeependBitmapText = new DeependBitmapText(0, 0, "", 16, "consolas");
+	#if (dde || cne_sgbh)
+	var text:TextSprite = new TextSprite(0, 0, "", 16, #if cne_sgbh "perep" #else "consolas" #end);
 	#else
-	var text:FlxText = new FlxText();
+	var text:TextSprite = new TextSprite();
 	#end
 
 	public function new(deltaHistory:Int=32) {
-		#if !dde
+		#if !(dde || cne_sgbh)
 		text.fieldHeight = 16;
 		text.size = 16;
 		#end
