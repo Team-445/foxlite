@@ -42,3 +42,6 @@ uniform vec4 fogColor; 		  // Used when FOG is defined, note: Alpha only works w
 uniform float rimLightPower;
 uniform vec2 rimLightCurve;
 #endif
+
+// yeah
+uniform int blendMode;

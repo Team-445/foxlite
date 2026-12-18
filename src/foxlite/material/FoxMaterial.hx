@@ -254,6 +254,7 @@ class FoxMaterial {
 		
 		for(key => tex in textures) passShader.setSampler2D(key, tex);
 		passShader.setFloat("alphaScissor", alphaScissor);
+		passShader.setInt("blendMode", blendMode);
 	}
 
 	/**
